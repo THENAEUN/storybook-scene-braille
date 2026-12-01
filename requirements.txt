@@ -1,0 +1,6 @@
+# Runtime dependency ranges prepared from source imports; not an original lockfile.
+streamlit>=1.40,<2
+Pillow>=10,<13
+google-generativeai>=0.8.5,<0.9
+braillify>=2,<3
+python-dotenv>=1,<2
