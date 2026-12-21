@@ -5,28 +5,21 @@ from torch.utils.data import Dataset, DataLoader
 from torchvision import transforms
 from PIL import Image
 import sys
+from pathlib import Path
+
+# 저장소 루트를 import 경로에 추가하여 common 패키지를 사용합니다.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from common.config import (
+    PREPROCESSED_PATH, TRAIN_CAPTIONS_PATH, TRAIN_FILENAMES_PATH, TRAIN_IMAGES_FOLDER,
+    VAL_CAPTIONS_PATH, VAL_FILENAMES_PATH, VAL_IMAGES_FOLDER, VOCAB_PATH,
+)
 
 # --- 1. 경로 설정 ---
-# [!!! 경로 확인 필요 !!!]
-# 2단계에서 'output_folder'로 지정했던 경로와
-# 1단계에서 리사이즈된 이미지가 *있는* 경로를 입력하세요.
-
-# 1-1. 전처리된 텍스트 파일(.pkl)이 있는 폴더
-PREPROCESSED_PATH = r"D:\workspace\nlp_project\preprocess\preprocess_text"
-# 예: r"C:\Users\Naeun\Desktop\MyProject\Data\preprocessed_text"
-
-# 1-2. 리사이즈된 이미지 파일이 있는 폴더
-TRAIN_IMAGES_FOLDER = r"D:\workspace\nlp_project\data\3.개방데이터\1.데이터\Training\데이터_정리\X_train" # (리사이즈된 이미지가 덮어써진 폴더)
-# 예: r"C:\Users\Naeun\Desktop\MyProject\Data\X_train"
-VAL_IMAGES_FOLDER = r"D:\workspace\nlp_project\data\3.개방데이터\1.데이터\Validation\데이터_정리_validation\X_val" # (리사이즈된 이미지가 덮어써진 폴더)
-# 예: r"C:\Users\Naeun\Desktop\MyProject\Data\X_val"
-
-# 1-3. pkl 파일들의 전체 경로
-VOCAB_PATH = os.path.join(PREPROCESSED_PATH, "vocab.pkl")
-TRAIN_CAPTIONS_PATH = os.path.join(PREPROCESSED_PATH, "train_captions_padded.pkl")
-TRAIN_FILENAMES_PATH = os.path.join(PREPROCESSED_PATH, "train_filenames.pkl")
-VAL_CAPTIONS_PATH = os.path.join(PREPROCESSED_PATH, "val_captions_padded.pkl")
-VAL_FILENAMES_PATH = os.path.join(PREPROCESSED_PATH, "val_filenames.pkl")
+# [!!! 경로 확인 필요 !!!] 모든 경로는 common/config.py에서 수정합니다.
+# 1-1. 전처리된 텍스트 파일(.pkl) 폴더: PREPROCESSED_PATH
+# 1-2. 리사이즈된(224×224) 이미지 폴더: TRAIN_IMAGES_FOLDER, VAL_IMAGES_FOLDER
+# 1-3. pkl 파일 경로: VOCAB_PATH, TRAIN_/VAL_CAPTIONS_PATH, TRAIN_/VAL_FILENAMES_PATH
 
 
 # --- 2. 이미지 정규화 파이프라인 (Resize는 이미 했으므로 생략) ---

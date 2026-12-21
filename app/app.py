@@ -1,17 +1,26 @@
+import sys
+from pathlib import Path
+
+# 저장소 루트를 import 경로에 추가하여 common 패키지를 사용합니다.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 import streamlit as st
 from PIL import Image
 import google.generativeai as genai
-import braillify
+import braillify  # noqa: F401 (원래처럼 미설치 시 앱 시작 단계에서 실패)
 import time
 import json
 import os
 import io
 from dotenv import load_dotenv
-from pathlib import Path
+
+from common.braille import convert_to_braille
+from common.config import ENV_FILE
+from common.prompts import DEFAULT_GEMINI_MODEL, build_default_prompt
 
 # --- 1. 설정 ---
-# API 키는 로컬 .env 또는 환경변수에서 읽습니다.
-load_dotenv(Path(__file__).with_name(".env"))
+# API 키는 저장소 루트의 로컬 .env 또는 환경변수에서 읽습니다.
+load_dotenv(ENV_FILE)
 API_KEY = os.environ.get("GEMINI_API_KEY", "")
 
 st.set_page_config(page_title="AI 점자 동화책 생성기", page_icon="📚", layout="wide")
@@ -24,7 +33,7 @@ if not API_KEY:
 try:
     genai.configure(api_key=API_KEY)
     # 원본 모델을 기본값으로 유지하며 환경변수로 변경할 수 있습니다.
-    model = genai.GenerativeModel(os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"))
+    model = genai.GenerativeModel(os.environ.get("GEMINI_MODEL", DEFAULT_GEMINI_MODEL))
 except Exception as e:
     st.error(f"API 설정 오류: {e}")
     st.stop()
@@ -72,14 +81,7 @@ st.markdown("""
 
 # --- 3. 핵심 함수들 ---
 
-# (1) 점자 변환 함수
-def convert_to_braille(text):
-    try:
-        clean_text = text.replace('\n', ' ').strip()
-        if not clean_text: return ""
-        return braillify.translate_to_unicode(clean_text)
-    except Exception as e:
-        return "점자 변환 오류"
+# (1) 점자 변환 함수: common/braille.py의 convert_to_braille 사용
 
 # (2) JSON에서 텍스트 추출 함수 (구조 탐색 강화)
 def extract_text_from_json(json_file):
@@ -107,19 +109,8 @@ def generate_scene_description(image, context_text):
     """
     이미지와 원본 텍스트를 함께 제공하여, 시각장애 아동을 위한 상황 묘사를 생성합니다.
     """
-    prompt = f"""
-    당신은 시각장애 아동을 위한 '화면 해설사'입니다.
-    
-    [정보]
-    - 동화 내용: "{context_text}"
-    - 첨부된 이미지: 이 동화의 삽화
-    
-    [요청]
-    동화 내용과 이미지를 참고하여, 아이가 이 장면을 머릿속으로 그릴 수 있도록 묘사해주세요.
-    - 시각적 요소(색감, 표정, 행동, 위치) 위주로 설명하세요.
-    - 문장은 부드러운 구어체(~해요)로 작성하세요.
-    - 2~3문장으로 요약하세요.
-    """
+    # 기본 프롬프트(화면 해설사, ~해요체 2~3문장): common/prompts.py
+    prompt = build_default_prompt(context_text)
     
     try:
         # Gemini 1.5 Flash 등은 이미지와 텍스트 리스트를 입력으로 받음

@@ -18,7 +18,7 @@ Create repository로 빈 저장소를 만든다. 다른 이름을 사용하면 �
 
 ## 2. VS Code에서 새 프로젝트 폴더 열기
 
-압축을 푼 `storybook-scene-braille` 폴더를 별도 VS Code 창으로 연다. 기존 naeun_career 폴더 안에 복사하지 않는다. 새로 연 폴더에는 app.py와 README.md가 바로 보여야 한다.
+압축을 푼 `storybook-scene-braille` 폴더를 별도 VS Code 창으로 연다. 기존 naeun_career 폴더 안에 복사하지 않는다. 새로 연 폴더에는 app/app.py와 README.md가 바로 보여야 한다.
 
 ## 3. VS Code 터미널에서 업로드
 
@@ -27,7 +27,7 @@ Create repository로 빈 저장소를 만든다. 다른 이름을 사용하면 �
 ```bash
 (
   set -e
-  test -f app.py
+  test -f app/app.py
   test -f README.md
   if git rev-parse --show-toplevel >/dev/null 2>&1; then
     echo "이미 Git 저장소 안입니다. 새 프로젝트 폴더 위치를 먼저 확인하세요."
@@ -43,7 +43,7 @@ Create repository로 빈 저장소를 만든다. 다른 이름을 사용하면 �
 
 인증 안내가 뜨면 GitHub에서 사용할 계정으로 인증한다. 이 문서나 명령어에 토큰을 직접 붙여 넣어 보관하지 않는다.
 
-업로드가 완료되면 GitHub에서 README, app.py, .gitignore가 보이는지 확인한다. 파일만 올리는 단계에는 API 키가 필요하지 않다.
+업로드가 완료되면 GitHub에서 README, app/app.py, .gitignore가 보이는지 확인한다. 파일만 올리는 단계에는 API 키가 필요하지 않다.
 
 ## 4. 경력 저장소와 연결
 

@@ -12,20 +12,31 @@
 4. 생성된 한국어 묘사문을 `braillify.translate_to_unicode()`로 변환합니다.
 5. 화면에서 이미지, 원문, AI 묘사, 유니코드 점자를 확인합니다.
 
-현재 `app.py`는 이미지와 JSON 한 쌍이 있어야 처리합니다. 이미지에서 글자를 추출하는 OCR과 PDF 직접 입력은 이 코드에 포함되지 않습니다. 점자 출력은 화면의 유니코드 문자열이며, 점자 프린터·촉각 디스플레이 연동을 구현한 것은 아닙니다.
+현재 `app/app.py`는 이미지와 JSON 한 쌍이 있어야 처리합니다. 이미지에서 글자를 추출하는 OCR과 PDF 직접 입력은 이 코드에 포함되지 않습니다. 점자 출력은 화면의 유니코드 문자열이며, 점자 프린터·촉각 디스플레이 연동을 구현한 것은 아닙니다.
 
-## 파일별 역할
+## 폴더와 파일별 역할
+
+```text
+app/        실행 앱과 콘솔 시연 (Gemini 장면 묘사 + 유니코드 점자)
+data_prep/  데이터 정리·리사이즈·BLIP 라벨 생성·텍스트 전처리
+training/   ResNet50–Transformer 캡셔닝 Dataset과 학습 코드
+common/     공용 프롬프트·점자 변환 함수·경로 설정
+tests/      외부 통신 없는 기본 검사
+```
 
 | 파일 | 역할 |
 |---|---|
-| [app.py](app.py) | Streamlit 실행 앱. 파일 짝 맞추기, 동화 텍스트 읽기, Gemini 장면 묘사, 점자 표시 |
-| [inference.py](inference.py) | 한 장의 이미지와 수동 입력한 동화 문맥을 사용하는 콘솔 시연 |
-| [organize_files.py](organize_files.py) | 이미지와 JSON을 지정 폴더로 이동하는 데이터 정리 코드 |
-| [resize_overwrite_all.py](resize_overwrite_all.py) | 이미지를 224×224로 리사이즈하여 같은 파일에 덮어쓰는 코드 |
-| [relabel_blip2.py](relabel_blip2.py) | BLIP Large로 영어 캡션을 생성하고 한국어로 번역하여 JSON 라벨 저장 |
-| [preprocess_text.py](preprocess_text.py) | KoNLPy Okt 토큰화, 어휘 사전, 정수 인코딩·패딩, pickle 저장 |
-| [dataset.py](dataset.py) | 이미지·캡션을 묶는 PyTorch Dataset |
-| [train.py](train.py) | ResNet50 인코더와 Transformer 디코더의 캡셔닝 모델 학습 코드 |
+| [app/app.py](app/app.py) | Streamlit 실행 앱. 파일 짝 맞추기, 동화 텍스트 읽기, Gemini 장면 묘사, 점자 표시 |
+| [app/inference.py](app/inference.py) | 한 장의 이미지와 수동 입력한 동화 문맥을 사용하는 콘솔 시연 |
+| [data_prep/organize_files.py](data_prep/organize_files.py) | 이미지와 JSON을 지정 폴더로 이동하는 데이터 정리 코드 |
+| [data_prep/resize_overwrite_all.py](data_prep/resize_overwrite_all.py) | 학습·검증 이미지를 224×224로 리사이즈하여 같은 파일에 덮어쓰는 코드 |
+| [data_prep/relabel_blip2.py](data_prep/relabel_blip2.py) | BLIP Large로 학습·검증 이미지의 영어 캡션을 생성하고 한국어로 번역하여 `y_train_new`·`y_val_new`에 JSON 라벨 저장 |
+| [data_prep/preprocess_text.py](data_prep/preprocess_text.py) | BLIP 캡션의 KoNLPy Okt 토큰화, 어휘 사전, 정수 인코딩·패딩, pickle 저장 |
+| [training/dataset.py](training/dataset.py) | 이미지·캡션을 묶는 PyTorch Dataset |
+| [training/train.py](training/train.py) | ResNet50 인코더와 Transformer 디코더의 캡셔닝 모델 학습 코드 |
+| [common/prompts.py](common/prompts.py) | Gemini 프롬프트와 모델명. 기본은 앱의 '화면 해설사' 프롬프트(~해요체 2~3문장, `gemini-2.5-flash`), 콘솔 시연 프롬프트는 대안 상수 |
+| [common/braille.py](common/braille.py) | 앱용 `convert_to_braille`, 콘솔 시연용 `text_to_braille` |
+| [common/config.py](common/config.py) | 데이터·전처리·학습 경로, 리사이즈 크기, BLIP 캡션 키 |
 
 파일명 `relabel_blip2.py`와 달리 실제 로드하는 모델은 `Salesforce/blip-image-captioning-large`이며 BLIP-2가 아닙니다.
 
@@ -42,10 +53,10 @@ python -m pip install -r requirements.txt
 cp .env.example .env
 ```
 
-로컬 `.env`를 열어 `GEMINI_API_KEY`에 본인의 새 키를 입력합니다. `.env`는 Git 추적에서 제외되어 있습니다. `GEMINI_MODEL`은 계정에서 사용할 수 있는 모델명으로 변경할 수 있습니다.
+저장소 루트의 로컬 `.env`를 열어 `GEMINI_API_KEY`에 본인의 새 키를 입력합니다. `.env`는 Git 추적에서 제외되어 있습니다. `GEMINI_MODEL`은 계정에서 사용할 수 있는 모델명으로 변경할 수 있습니다.
 
 ```bash
-python -m streamlit run app.py
+python -m streamlit run app/app.py
 ```
 
 이 코드는 원래의 `google.generativeai` 호출 방식을 유지합니다. 해당 SDK는 공식 저장소에서 deprecated로 안내되므로, 최신 SDK로의 이행은 별도 작업입니다. API 키·모델 접근 권한·라이브러리 호환성은 실행 환경에서 확인해야 합니다.
@@ -66,7 +77,16 @@ python -m streamlit run app.py
 
 ## 학습·라벨 생성 코드
 
-실험 코드를 실행하려면 추가 의존성을 설치하고 각 파일 상단의 경로를 본인 환경에 맞게 수정해야 합니다. 기존 Windows 절대 경로는 원래 코드의 실행 맥락을 보존하기 위해 남겼습니다. 학습 데이터, pickle 전처리 결과, 학습 가중치는 첨부 ZIP에 없습니다.
+실험 코드를 실행하려면 추가 의존성을 설치하고 [common/config.py](common/config.py)의 경로를 본인 환경에 맞게 수정해야 합니다. 기존 Windows 절대 경로는 원래 코드의 실행 맥락을 보존하기 위해 남겼습니다. 학습·검증 이미지 폴더는 각각 하나(`TRAIN_IMAGES_FOLDER`, `VAL_IMAGES_FOLDER`)이며 224×224로 리사이즈된 폴더로 가정합니다. 원래 파일마다 경로가 달랐던 곳은 "확인 필요"로 표시했습니다.
+
+스크립트는 저장소 루트에서 경로를 지정하여 실행합니다. 각 스크립트가 저장소 루트를 import 경로에 추가하여 `common`을 사용합니다.
+
+```bash
+python data_prep/relabel_blip2.py     # 예시: 학습·검증 이미지 BLIP 캡션 생성 (모델 다운로드 발생)
+python training/train.py              # 예시: 학습 (전처리 pickle 필요)
+```
+
+BLIP 캡션은 `{"imageInfo": [{"caption": "..."}]}` 형태로 저장되며, `preprocess_text.py`는 학습(`y_train_new`)과 검증(`y_val_new`) 모두 이 `caption` 키를 읽습니다. 동화 원문 키 `srcText`로 저장된 이전 라벨 파일은 읽지 않으므로 다시 생성해야 합니다. 학습 데이터, pickle 전처리 결과, 학습 가중치는 첨부 ZIP에 없습니다.
 
 ```bash
 python -m pip install -r requirements-training.txt
@@ -84,7 +104,7 @@ KoNLPy Okt에는 Java 환경이 필요할 수 있습니다. Torch와 Torchvision
 - 미검증: 실제 Gemini 요청, 학습 재현, 묘사 정확도, 점역 품질, 시각장애 아동 대상 사용성, 점자 하드웨어 연동.
 - 추가 확인: 개발 기간, 데이터셋의 정확한 출처·버전, 개발 중 겪은 어려움과 접근 변경 순서, 개발 보조 AI 활용.
 
-상세 기록은 [docs/PROJECT_RECORD.md](docs/PROJECT_RECORD.md), 코드 정리 내역은 [docs/PREPARATION.md](docs/PREPARATION.md), GitHub 업로드 절차는 [docs/UPLOAD.md](docs/UPLOAD.md)에 있습니다.
+상세 기록은 [docs/PROJECT_RECORD.md](docs/PROJECT_RECORD.md), 코드 정리 내역은 [docs/PREPARATION.md](docs/PREPARATION.md), 폴더 구조 정리 변경 내역은 [docs/CHANGES.md](docs/CHANGES.md), GitHub 업로드 절차는 [docs/UPLOAD.md](docs/UPLOAD.md)에 있습니다.
 
 ## 참고 문서
 

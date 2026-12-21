@@ -1,21 +1,23 @@
 import os
 import sys
+from pathlib import Path
 from PIL import Image
+
+# 저장소 루트를 import 경로에 추가하여 common 패키지를 사용합니다.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from common.config import TARGET_SIZE, TRAIN_IMAGES_FOLDER, VAL_IMAGES_FOLDER
 
 # --- 1. 사용자 설정 ---
 # [경고] 이 스크립트는 아래 폴더의 원본 파일을 *덮어씁니다*.
 # 실행 전 반드시 원본 폴더를 백업(복사)하세요!
 
-# [수정 필요 1] X_train 원본 이미지 폴더 경로
-x_train_folder = r"D:\workspace\자연어처리 기말과제\014.동화 삽화 생성 데이터\3.개방데이터\1.데이터\Training\데이터_정리\X_train" 
-# 예: r"C:\Users\Naeun\Desktop\MyProject\Data\X_train"
+# [수정 필요 1·2] X_train / X_val 이미지 폴더 경로는 common/config.py에서 수정
+# (224×224 리사이즈 결과가 덮어써지는 폴더. 학습·BLIP 라벨 생성도 같은 폴더를 읽음)
+x_train_folder = TRAIN_IMAGES_FOLDER
+x_val_folder = VAL_IMAGES_FOLDER
 
-# [수정 필요 2] X_val 원본 이미지 폴더 경로
-x_val_folder = r"D:\workspace\자연어처리 기말과제\014.동화 삽화 생성 데이터\3.개방데이터\1.데이터\Validation\데이터_정리_validation\X_val"
-# 예: r"C:\Users\Naeun\Desktop\MyProject\Data\X_val"
-
-# [수정 필요 3] 목표 이미지 크기 (가로, 세로)
-TARGET_SIZE = (224, 224)
+# [수정 필요 3] 목표 이미지 크기 (가로, 세로): common/config.py의 TARGET_SIZE = (224, 224)
 
 # --- 2. 리사이즈 함수 정의 ---
 def resize_images_in_folder(folder_path):

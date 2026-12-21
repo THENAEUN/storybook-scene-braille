@@ -1,17 +1,27 @@
 import os
+import sys
 import json
+from pathlib import Path
 import torch
 from PIL import Image
 from tqdm import tqdm
 from transformers import BlipProcessor, BlipForConditionalGeneration
 from deep_translator import GoogleTranslator
 
-# --- 1. 설정 ---
-# [수정 필요] 이미지가 있는 폴더 (X_train)
-IMAGE_FOLDER = r"D:\workspace\nlp_project\data\Training\X_train"
+# 저장소 루트를 import 경로에 추가하여 common 패키지를 사용합니다.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-# [수정 필요] 새로운 라벨을 저장할 폴더
-OUTPUT_FOLDER = r"D:\workspace\nlp_project\y_train_new"
+from common.config import (
+    BLIP_CAPTION_KEY, TRAIN_IMAGES_FOLDER, VAL_IMAGES_FOLDER, Y_TRAIN_NEW_FOLDER, Y_VAL_NEW_FOLDER,
+)
+
+# --- 1. 설정 ---
+# [수정 필요] 경로는 common/config.py에서 수정
+# 학습 이미지(X_train) → y_train_new, 검증 이미지(X_val) → y_val_new
+IMAGE_FOLDER = TRAIN_IMAGES_FOLDER
+OUTPUT_FOLDER = Y_TRAIN_NEW_FOLDER
+VAL_IMAGE_FOLDER = VAL_IMAGES_FOLDER
+VAL_OUTPUT_FOLDER = Y_VAL_NEW_FOLDER
 
 # --- 2. 모델 준비 (BLIP Large: 성능과 속도의 균형) ---
 print("BLIP Large 모델을 로드하는 중... (다운로드 금방 끝납니다!)")
@@ -26,22 +36,22 @@ model = BlipForConditionalGeneration.from_pretrained(MODEL_ID).to(device)
 translator = GoogleTranslator(source='auto', target='ko')
 
 # --- 3. 실행 로직 ---
-def generate_new_labels():
-    if not os.path.exists(OUTPUT_FOLDER):
-        os.makedirs(OUTPUT_FOLDER)
+def generate_new_labels(image_folder=IMAGE_FOLDER, output_folder=OUTPUT_FOLDER):
+    if not os.path.exists(output_folder):
+        os.makedirs(output_folder)
 
-    image_files = [f for f in os.listdir(IMAGE_FOLDER) if f.lower().endswith(('.jpg', '.jpeg', '.png'))]
+    image_files = [f for f in os.listdir(image_folder) if f.lower().endswith(('.jpg', '.jpeg', '.png'))]
     print(f"총 {len(image_files)}개의 이미지를 처리합니다.")
 
     for image_file in tqdm(image_files):
         json_filename = os.path.splitext(image_file)[0] + ".json"
-        output_path = os.path.join(OUTPUT_FOLDER, json_filename)
+        output_path = os.path.join(output_folder, json_filename)
         
         if os.path.exists(output_path):
             continue
 
         try:
-            image_path = os.path.join(IMAGE_FOLDER, image_file)
+            image_path = os.path.join(image_folder, image_file)
             # 이미지를 RGB로 변환 (투명 배경 등 오류 방지)
             raw_image = Image.open(image_path).convert('RGB')
 
@@ -69,11 +79,11 @@ def generate_new_labels():
             # 3. 한국어로 번역
             caption_ko = translator.translate(caption_en)
 
-            # 4. 저장
+            # 4. 저장 (BLIP 캡션은 srcText가 아니라 caption 키에 저장)
             new_data = {
                 "srcImageFile": image_file,
                 "imageInfo": [
-                    {"srcText": caption_ko} 
+                    {BLIP_CAPTION_KEY: caption_ko}
                 ]
             }
 
@@ -86,5 +96,8 @@ def generate_new_labels():
             pass
 
 if __name__ == "__main__":
-    generate_new_labels()
-    print("\n모든 작업이 완료되었습니다! y_train_new 폴더를 확인하세요.")
+    # 학습 이미지 캡션 → y_train_new
+    generate_new_labels(IMAGE_FOLDER, OUTPUT_FOLDER)
+    # 검증 이미지 캡션 → y_val_new (검증도 BLIP 캡션 기준)
+    generate_new_labels(VAL_IMAGE_FOLDER, VAL_OUTPUT_FOLDER)
+    print("\n모든 작업이 완료되었습니다! y_train_new와 y_val_new 폴더를 확인하세요.")
