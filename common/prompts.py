@@ -1,9 +1,10 @@
 """Gemini 장면 묘사 프롬프트.
 
-기본 프롬프트는 콘솔 시연(app/inference.py)의 원래 문구인 CONSOLE_PROMPT
-(동화 삽화 전문 해설사: 내용 반영, 시각 묘사, 환각 방지)이며,
-Streamlit 앱(app/app.py)과 콘솔 시연이 모두 이 프롬프트를 쓴다.
-앱의 원래 문구 APP_PROMPT(화면 해설사, ~해요체 2~3문장)는 대안으로 보존한다.
+기본 프롬프트는 Streamlit 앱(app/app.py)의 원래 문구인 APP_PROMPT
+(화면 해설사: 시각 요소 위주, ~해요체 2~3문장)이며,
+앱과 콘솔 시연(app/inference.py)이 모두 이 프롬프트를 쓴다.
+콘솔 시연의 원래 문구 CONSOLE_PROMPT(동화 삽화 전문 해설사: 내용 반영, 시각 묘사,
+환각 방지)는 대안으로 보존한다.
 두 문구의 줄바꿈과 들여쓰기 공백은 원래 f-string과 똑같이 유지한다.
 """
 
@@ -14,7 +15,7 @@ APP_GEMINI_MODEL = "gemini-2.5-flash"
 CONSOLE_GEMINI_MODEL = "models/gemini-flash-latest"
 CONSOLE_GEMINI_FALLBACK_MODEL = "models/gemini-2.0-flash"
 
-# 대안 프롬프트: 화면 해설사, ~해요체, 2~3문장 (app.py 원문)
+# 기본 프롬프트: 화면 해설사, 시각 요소 위주, ~해요체 2~3문장 (app.py 원문)
 APP_PROMPT = (
     '\n'
     "    당신은 시각장애 아동을 위한 '화면 해설사'입니다.\n"
@@ -31,7 +32,7 @@ APP_PROMPT = (
     '    '
 )
 
-# 기본 프롬프트: 동화 삽화 전문 해설사, 내용 반영·시각 묘사·환각 방지, ~입니다체 3문장 이내 (inference.py 원문)
+# 대안 프롬프트: 동화 삽화 전문 해설사, 내용 반영·시각 묘사·환각 방지, ~입니다체 3문장 이내 (inference.py 원문)
 CONSOLE_PROMPT = (
     '\n'
     "        당신은 시각장애 아동을 위한 '동화 삽화 전문 해설사'입니다.\n"
@@ -58,13 +59,13 @@ PROMPTS = {
 }
 
 # 앱과 콘솔 시연이 함께 쓰는 기본 프롬프트 종류
-DEFAULT_PROMPT_KIND = "console"
+DEFAULT_PROMPT_KIND = "app"
 
 
 def build_scene_prompt(context_text, kind=DEFAULT_PROMPT_KIND):
     """동화 문맥을 넣은 장면 묘사 프롬프트를 만든다.
 
-    kind="console"은 inference.py의 원래 f-string과, kind="app"은 app.py의
+    kind="app"(기본)은 app.py의 원래 f-string과, kind="console"은 inference.py의
     원래 f-string과 같은 문자열을 만든다.
     """
     # APP_PROMPT는 {context_text}, CONSOLE_PROMPT는 {story_text} 자리표시자를 쓴다.

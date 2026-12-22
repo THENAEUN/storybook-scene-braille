@@ -70,20 +70,20 @@ class ExportReadinessTests(unittest.TestCase):
 
 
 class CommonModuleTests(unittest.TestCase):
-    def test_default_prompt_is_console_prompt_and_app_prompt_is_alternative(self):
+    def test_default_prompt_is_app_prompt_and_console_prompt_is_alternative(self):
         from common import prompts
-        self.assertEqual(prompts.DEFAULT_PROMPT_KIND,'console')
+        self.assertEqual(prompts.DEFAULT_PROMPT_KIND,'app')
         self.assertEqual(prompts.APP_GEMINI_MODEL,'gemini-2.5-flash')
         self.assertEqual(prompts.CONSOLE_GEMINI_MODEL,'models/gemini-flash-latest')
         default=prompts.build_scene_prompt('{괄호} 본문')
-        self.assertEqual(default,prompts.build_scene_prompt('{괄호} 본문',kind='console'))
-        self.assertIn("'동화 삽화 전문 해설사'",default)
-        self.assertIn('**환각 방지:**',default)
+        self.assertEqual(default,prompts.build_scene_prompt('{괄호} 본문',kind='app'))
+        self.assertIn("'화면 해설사'",default)
+        self.assertIn('(~해요)',default)
+        self.assertIn('2~3문장',default)
         self.assertIn('"{괄호} 본문"',default)
-        alt=prompts.build_scene_prompt('본문',kind='app')
-        self.assertIn("'화면 해설사'",alt)
-        self.assertIn('(~해요)',alt)
-        self.assertIn('2~3문장',alt)
+        alt=prompts.build_scene_prompt('본문',kind='console')
+        self.assertIn("'동화 삽화 전문 해설사'",alt)
+        self.assertIn('**환각 방지:**',alt)
         self.assertIn('"본문"',alt)
 
     def test_scripts_use_common_prompts_without_inline_copies(self):

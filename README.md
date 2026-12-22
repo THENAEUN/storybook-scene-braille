@@ -34,7 +34,7 @@ tests/      외부 통신 없는 기본 검사
 | [data_prep/preprocess_text.py](data_prep/preprocess_text.py) | BLIP 캡션의 KoNLPy Okt 토큰화, 어휘 사전, 정수 인코딩·패딩, pickle 저장 |
 | [training/dataset.py](training/dataset.py) | 이미지·캡션을 묶는 PyTorch Dataset |
 | [training/train.py](training/train.py) | ResNet50 인코더와 Transformer 디코더의 캡셔닝 모델 학습 코드 |
-| [common/prompts.py](common/prompts.py) | Gemini 프롬프트와 모델명. 앱과 콘솔 시연 모두 기본 프롬프트 `CONSOLE_PROMPT`('동화 삽화 전문 해설사': 내용 반영·시각 묘사·환각 방지, ~입니다체 3문장 이내)를 쓰고, 앱의 이전 '화면 해설사' 프롬프트(~해요체 2~3문장)는 대안 `APP_PROMPT`로 남김. 모델 기본값은 앱 `gemini-2.5-flash`, 콘솔 `models/gemini-flash-latest` |
+| [common/prompts.py](common/prompts.py) | Gemini 프롬프트와 모델명. 앱과 콘솔 시연 모두 기본 프롬프트 `APP_PROMPT`('화면 해설사': 시각 요소 위주, ~해요체 2~3문장)를 쓰고, 콘솔 시연의 원래 '동화 삽화 전문 해설사' 프롬프트(내용 반영·시각 묘사·환각 방지, ~입니다체 3문장 이내)는 대안 `CONSOLE_PROMPT`로 남김. 모델 기본값은 앱 `gemini-2.5-flash`, 콘솔 `models/gemini-flash-latest` |
 | [common/braille.py](common/braille.py) | 앱용 `convert_to_braille`, 콘솔 시연용 `text_to_braille` |
 | [common/config.py](common/config.py) | 데이터·전처리·학습 경로, 리사이즈 크기, BLIP 캡션 키 |
 

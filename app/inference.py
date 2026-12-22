@@ -47,7 +47,8 @@ def generate_context_aware_caption(image_path, story_text):
         img = Image.open(image_path)
         
         # [프롬프트 업그레이드] 내용은 참고만 하고, '시각적 묘사'에 집중하도록 지시
-        # 기본 프롬프트 CONSOLE_PROMPT(동화 삽화 전문 해설사): common/prompts.py
+        # 기본 프롬프트 APP_PROMPT(화면 해설사, ~해요체 2~3문장): common/prompts.py
+        # 원래 이 시연이 쓰던 프롬프트는 build_scene_prompt(story_text, kind="console")
         prompt = build_scene_prompt(story_text)
         
         response = model.generate_content([prompt, img])

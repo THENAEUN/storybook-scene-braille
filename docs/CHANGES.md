@@ -22,8 +22,8 @@
 ### common으로 모은 것
 
 - `common/prompts.py`
-  - 기본 프롬프트 `CONSOLE_PROMPT`: inference.py의 '동화 삽화 전문 해설사' 프롬프트(내용 반영, 시각 묘사, 환각 방지, ~입니다체 3문장 이내). `DEFAULT_PROMPT_KIND = "console"`.
-  - 대안 프롬프트 `APP_PROMPT`: app.py의 원래 '화면 해설사' 프롬프트(~해요체, 2~3문장). `build_scene_prompt(text, kind="app")`로 사용할 수 있다.
+  - 기본 프롬프트 `APP_PROMPT`: app.py의 '화면 해설사' 프롬프트(시각 요소 위주, ~해요체 2~3문장). `DEFAULT_PROMPT_KIND = "app"`.
+  - 대안 프롬프트 `CONSOLE_PROMPT`: inference.py의 원래 '동화 삽화 전문 해설사' 프롬프트(내용 반영, 시각 묘사, 환각 방지, ~입니다체 3문장 이내). `build_scene_prompt(text, kind="console")`로 사용할 수 있다.
   - 두 프롬프트의 줄바꿈·들여쓰기 공백까지 원래 f-string과 같은 문자열이 만들어지는 것을 비교로 확인했다.
   - 모델 기본값은 각 파일의 원래 값을 유지한다: 앱 `APP_GEMINI_MODEL = "gemini-2.5-flash"`, 콘솔 `CONSOLE_GEMINI_MODEL = "models/gemini-flash-latest"`(예외 시 `models/gemini-2.0-flash`). `GEMINI_MODEL` 환경변수 처리는 그대로다.
 - `common/braille.py`
@@ -46,9 +46,9 @@
 
 ### 의도한 동작 변경 (요청 사항)
 
-- 앱 프롬프트 통일 (PR #1 후속 수정)
-  - app/app.py도 app/inference.py와 같은 기본 프롬프트 `CONSOLE_PROMPT`를 쓴다. 따라서 앱의 묘사 문체가 이전의 ~해요체 2~3문장에서 ~입니다체 3문장 이내로 바뀐다.
-  - 이 프롬프트는 이미지를 '전래 동화'의 한 장면이라고 전제하고 현대적인 물건이 나오지 않는다고 안내한다. 전래 동화가 아닌 삽화에는 맞지 않을 수 있으며, 실제 응답 품질은 확인하지 않았다.
+- 프롬프트 통일 (PR #1 후속 수정)
+  - app/inference.py도 app/app.py와 같은 기본 프롬프트 `APP_PROMPT`를 쓴다. 앱의 동작은 원래와 같고, 콘솔 시연의 묘사 문체가 이전의 ~입니다체 3문장 이내에서 ~해요체 2~3문장으로 바뀐다. 실제 응답 품질은 확인하지 않았다.
+  - 중간에 기본값을 `console`로 바꾼 커밋(ca99267)이 있었으나 `app`으로 되돌렸다.
 
 - relabel_blip2.py
   - BLIP 한국어 캡션을 `imageInfo[0]["srcText"]` 대신 `imageInfo[0]["caption"]`에 저장한다. 동화 원문 키와 생성 캡션을 구분하기 위해서다.
@@ -60,5 +60,5 @@
 ### 테스트
 
 - 기존 6개 테스트는 새 경로(app/app.py 등)를 보도록 경로만 고쳤고, 검사 내용은 유지했다.
-- 추가: 기본(`console`)·대안(`app`) 프롬프트 구분, 스크립트에 프롬프트·점자 함수 사본이 없는지, 점자 함수 동작(가짜 braillify 사용), 절대 경로가 config에만 있는지, BLIP 캡션 키와 검증 캡션 생성 연결.
+- 추가: 기본(`app`)·대안(`console`) 프롬프트 구분, 스크립트에 프롬프트·점자 함수 사본이 없는지, 점자 함수 동작(가짜 braillify 사용), 절대 경로가 config에만 있는지, BLIP 캡션 키와 검증 캡션 생성 연결.
 - 외부 통신·모델 다운로드·데이터 작업 없이 `python -m unittest discover -s tests`로 실행한다.

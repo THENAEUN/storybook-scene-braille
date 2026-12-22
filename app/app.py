@@ -109,8 +109,8 @@ def generate_scene_description(image, context_text):
     """
     이미지와 원본 텍스트를 함께 제공하여, 시각장애 아동을 위한 상황 묘사를 생성합니다.
     """
-    # 기본 프롬프트 CONSOLE_PROMPT(동화 삽화 전문 해설사): common/prompts.py
-    # 이전 앱 프롬프트(화면 해설사, ~해요체)는 build_scene_prompt(context_text, kind="app")
+    # 기본 프롬프트 APP_PROMPT(화면 해설사, ~해요체 2~3문장): common/prompts.py
+    # 대안 콘솔 프롬프트(동화 삽화 전문 해설사)는 build_scene_prompt(context_text, kind="console")
     prompt = build_scene_prompt(context_text)
     
     try:
