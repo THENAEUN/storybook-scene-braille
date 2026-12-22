@@ -6,7 +6,7 @@
 
 - 첨부 ZIP의 Python 파일 8개를 모두 유지했다.
 - ZIP의 깨진 상위 폴더명과 macOS 부가 메타데이터를 업로드 묶음에서 제외했다.
-- 파일 위치는 저장소 루트로 유지하여 train.py의 dataset import 관계를 보존했다.
+- 파일 위치는 저장소 루트로 유지하여 train.py의 dataset import 관계를 보존했다. (이후 폴더 구조 정리로 app/, data_prep/, training/, common/으로 옮겼다. docs/CHANGES.md 참고)
 - 학습·전처리 알고리즘과 프롬프트는 재설계하지 않았다.
 
 ## 코드 변경

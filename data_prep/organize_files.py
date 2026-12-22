@@ -1,15 +1,22 @@
 import os
 import shutil
+import sys
+from pathlib import Path
+
+# 저장소 루트를 import 경로에 추가하여 common 패키지를 사용합니다.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from common.config import ORGANIZE_OUTPUT_BASE_FOLDER, ORGANIZE_SOURCE_FOLDER
 
 # --- 1. 사용자 설정 ---
 
-# [수정 필요 1] 원본 파일이 섞여있는 폴더 경로
+# [수정 필요 1] 원본 파일이 섞여있는 폴더 경로 (common/config.py에서 수정)
 # (예: 'D:/.../01.원천데이터')
-source_folder = r"D:\workspace\자연어처리 기말과제\014.동화 삽화 생성 데이터\3.개방데이터\1.데이터\Validation\X_test\VS_01T_의사소통_01S_유아"
+source_folder = ORGANIZE_SOURCE_FOLDER
 
-# [수정 필요 2] 분리된 파일들을 저장할 상위 폴더 경로
+# [수정 필요 2] 분리된 파일들을 저장할 상위 폴더 경로 (common/config.py에서 수정)
 # (예: 'D:/.../데이터_정리')
-output_base_folder = r"D:\workspace\자연어처리 기말과제\014.동화 삽화 생성 데이터\3.개방데이터\1.데이터\Validation\데이터_정리_validation"
+output_base_folder = ORGANIZE_OUTPUT_BASE_FOLDER
 
 # --- 2. 저장할 새 폴더 이름 정의 ---
 x_train_folder_path = os.path.join(output_base_folder, "X_train") # JPG 파일이 저장될 곳

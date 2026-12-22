@@ -8,18 +8,19 @@ from torch.utils.data import DataLoader
 from torchvision import models
 from torchvision import transforms
 from PIL import Image
-from dataset import CaptionDataset
+from pathlib import Path
+
+# 저장소 루트를 import 경로에 추가하여 common 패키지를 사용합니다.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from common.config import (
+    PREPROCESSED_PATH, TRAIN_CAPTIONS_PATH, TRAIN_FILENAMES_PATH, TRAIN_IMAGES_FOLDER,
+    VAL_CAPTIONS_PATH, VAL_FILENAMES_PATH, VAL_IMAGES_FOLDER, VOCAB_PATH,
+)
+from training.dataset import CaptionDataset
 
 # --- 1. 설정 ---
-PREPROCESSED_PATH = r"D:\workspace\nlp_project\preprocess\preprocess_text"
-TRAIN_IMAGES_FOLDER = r"D:\workspace\nlp_project\data\Training\X_train"
-VAL_IMAGES_FOLDER = r"D:\workspace\nlp_project\data\Validation\데이터_정리_validation\X_val"
-
-VOCAB_PATH = os.path.join(PREPROCESSED_PATH, "vocab.pkl")
-TRAIN_CAPTIONS_PATH = os.path.join(PREPROCESSED_PATH, "train_captions_padded.pkl")
-TRAIN_FILENAMES_PATH = os.path.join(PREPROCESSED_PATH, "train_filenames.pkl")
-VAL_CAPTIONS_PATH = os.path.join(PREPROCESSED_PATH, "val_captions_padded.pkl")
-VAL_FILENAMES_PATH = os.path.join(PREPROCESSED_PATH, "val_filenames.pkl")
+# 경로는 common/config.py에서 수정합니다.
 
 BATCH_SIZE = 16
 EMBED_SIZE = 256

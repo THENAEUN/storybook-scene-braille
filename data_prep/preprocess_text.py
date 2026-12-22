@@ -2,21 +2,25 @@ import os
 import json
 import sys
 import pickle 
+from pathlib import Path
 from konlpy.tag import Okt 
+
+# 저장소 루트를 import 경로에 추가하여 common 패키지를 사용합니다.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from common.config import BLIP_CAPTION_KEY, PREPROCESSED_PATH, Y_TRAIN_NEW_FOLDER, Y_VAL_NEW_FOLDER
 
 # --- 1. 사용자 설정 ---
 
-# [수정 필요 1] y_train 폴더 (JSON 파일이 있는 곳)
-y_train_folder = r"D:\workspace\nlp_project\data\y_train_new"
-# 예: r"C:\Users\Naeun\Desktop\MyProject\Data\y_train"
+# 경로는 common/config.py에서 수정
+# [수정 필요 1] y_train_new 폴더 (relabel_blip2.py가 만든 BLIP 캡션 JSON)
+y_train_folder = Y_TRAIN_NEW_FOLDER
 
-# [수정 필요 2] y_val 폴더 (JSON 파일이 있는 곳)
-y_val_folder = r"D:\workspace\nlp_project\data\Validation\데이터_정리_validation\y_val"
-# 예: r"C:\Users\Naeun\Desktop\MyProject\Data\y_val"
+# [수정 필요 2] y_val_new 폴더 (검증 이미지의 BLIP 캡션 JSON. 검증도 BLIP 캡션 기준)
+y_val_folder = Y_VAL_NEW_FOLDER
 
 # [수정 필요 3] 전처리된 결과를 저장할 폴더
-output_folder = r"D:\workspace\nlp_project\preprocess\preprocess_text"
-# 예: r"C:\Users\Naeun\Desktop\MyProject\Data\preprocessed_text"
+output_folder = PREPROCESSED_PATH
 
 # --- 2. KoNLPy 토크나이저 준비 ---
 try:
@@ -51,11 +55,11 @@ def load_and_tokenize(folder_path):
                 with open(file_path, 'r', encoding='utf-8-sig') as f:
                     data = json.load(f)
                     
-                    # [중요] JSON 파일 구조에 따라 이 부분을 수정해야 합니다.
-                    # 이전에 확인한 AI Hub 데이터 구조를 가정합니다.
+                    # [중요] relabel_blip2.py가 만든 구조를 읽습니다: imageInfo[0]["caption"]
+                    # (동화 원문 srcText는 읽지 않습니다)
                     caption_text = None
                     if 'imageInfo' in data and len(data['imageInfo']) > 0:
-                        caption_text = data['imageInfo'][0].get('srcText')
+                        caption_text = data['imageInfo'][0].get(BLIP_CAPTION_KEY)
                     
                     if caption_text:
                         tokens = tokenizer.morphs(caption_text, norm=True, stem=True)
@@ -63,7 +67,7 @@ def load_and_tokenize(folder_path):
                         tokenized_captions.append(tokens)
                         filenames.append(file_name.replace('.json', ''))
                     else:
-                        print(f"경고: {file_name}에서 'imageInfo[0]['srcText']' 필드를 찾을 수 없습니다.")
+                        print(f"경고: {file_name}에서 'imageInfo[0]['{BLIP_CAPTION_KEY}']' 필드를 찾을 수 없습니다.")
                         
             except Exception as e:
                 print(f"파일 처리 중 오류 발생 ({file_name}): {e}")

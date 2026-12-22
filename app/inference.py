@@ -1,15 +1,23 @@
 import os
-import google.generativeai as genai
-from PIL import Image
 import sys
-from dotenv import load_dotenv
 from pathlib import Path
 
-load_dotenv(Path(__file__).with_name(".env"))
+# 저장소 루트를 import 경로에 추가하여 common 패키지를 사용합니다.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import google.generativeai as genai
+from PIL import Image
+from dotenv import load_dotenv
+
+from common.braille import text_to_braille
+from common.config import ENV_FILE, INFERENCE_TEST_IMAGE_PATH
+from common.prompts import CONSOLE_GEMINI_FALLBACK_MODEL, CONSOLE_GEMINI_MODEL, build_scene_prompt
+
+load_dotenv(ENV_FILE)
 
 # --- 1. 설정 ---
-# [수정 필요] 테스트 이미지 경로 (본인 경로로 수정)
-TEST_IMAGE_PATH = r"D:\workspace\nlp_project\data\Validation\데이터_정리_validation\X_val\03_01T_01S_9788959991051_57122.jpg"
+# [수정 필요] 테스트 이미지 경로는 common/config.py에서 본인 경로로 수정
+TEST_IMAGE_PATH = INFERENCE_TEST_IMAGE_PATH
 
 # [핵심] 이 그림과 관련된 '동화 내용'을 여기에 적어주세요. (AI에게 주는 힌트)
 STORY_CONTEXT = """
@@ -27,19 +35,11 @@ genai.configure(api_key=API_KEY)
 
 # 원본 모델 기본값을 유지하며 GEMINI_MODEL로 변경할 수 있습니다.
 try:
-    model = genai.GenerativeModel(os.environ.get('GEMINI_MODEL', 'models/gemini-flash-latest'))
+    model = genai.GenerativeModel(os.environ.get('GEMINI_MODEL', CONSOLE_GEMINI_MODEL))
 except:
-    model = genai.GenerativeModel('models/gemini-2.0-flash')
+    model = genai.GenerativeModel(CONSOLE_GEMINI_FALLBACK_MODEL)
 
-# --- 2. 점자 변환 함수 ---
-def text_to_braille(text):
-    try:
-        import braillify
-        return braillify.translate_to_unicode(text)
-    except ImportError:
-        return "[오류] braillify가 설치되지 않았습니다."
-    except Exception as e:
-        return f"[점자 변환 오류: {e}]"
+# --- 2. 점자 변환 함수: common/braille.py의 text_to_braille 사용 ---
 
 # --- 3. 캡션 생성 함수 (문맥 반영 & 환각 방지) ---
 def generate_context_aware_caption(image_path, story_text):
@@ -47,22 +47,9 @@ def generate_context_aware_caption(image_path, story_text):
         img = Image.open(image_path)
         
         # [프롬프트 업그레이드] 내용은 참고만 하고, '시각적 묘사'에 집중하도록 지시
-        prompt = f"""
-        당신은 시각장애 아동을 위한 '동화 삽화 전문 해설사'입니다.
-        이 이미지는 '전래 동화'의 한 장면입니다. 현대적인 물건(자동차, 스케이트보드, 스마트폰 등)은 나오지 않습니다.
-        
-        [동화 내용]
-        "{story_text}"
-        
-        [지시사항]
-        위 '동화 내용'의 장면을 그린 이 '이미지'를 보고, 
-        아이가 머릿속으로 그림을 그릴 수 있도록 **시각적인 요소**를 구체적으로 묘사해주세요.
-        
-        1. **내용 반영:** 동화 내용을 참고하여 캐릭터의 정체(변장, 가면 등)나 상황을 정확히 파악하세요.
-        2. **시각적 묘사:** 줄거리를 다시 읽어주는 게 아니라, **그림에 보이는** 색깔, 위치, 표정, 행동, 옷차림을 설명해야 합니다.
-        3. **환각 방지:** 그림의 거친 선이나 패턴을 현대적인 물건으로 착각하지 않도록 주의하세요.
-        4. **출력:** "~하고 있습니다", "~보입니다"체를 사용하고, 3문장 이내로 작성하세요.
-        """
+        # 기본 프롬프트 APP_PROMPT(화면 해설사, ~해요체 2~3문장): common/prompts.py
+        # 원래 이 시연이 쓰던 프롬프트는 build_scene_prompt(story_text, kind="console")
+        prompt = build_scene_prompt(story_text)
         
         response = model.generate_content([prompt, img])
         return response.text.strip()
