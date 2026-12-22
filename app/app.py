@@ -16,7 +16,7 @@ from dotenv import load_dotenv
 
 from common.braille import convert_to_braille
 from common.config import ENV_FILE
-from common.prompts import DEFAULT_GEMINI_MODEL, build_default_prompt
+from common.prompts import APP_GEMINI_MODEL, build_scene_prompt
 
 # --- 1. 설정 ---
 # API 키는 저장소 루트의 로컬 .env 또는 환경변수에서 읽습니다.
@@ -33,7 +33,7 @@ if not API_KEY:
 try:
     genai.configure(api_key=API_KEY)
     # 원본 모델을 기본값으로 유지하며 환경변수로 변경할 수 있습니다.
-    model = genai.GenerativeModel(os.environ.get("GEMINI_MODEL", DEFAULT_GEMINI_MODEL))
+    model = genai.GenerativeModel(os.environ.get("GEMINI_MODEL", APP_GEMINI_MODEL))
 except Exception as e:
     st.error(f"API 설정 오류: {e}")
     st.stop()
@@ -109,8 +109,9 @@ def generate_scene_description(image, context_text):
     """
     이미지와 원본 텍스트를 함께 제공하여, 시각장애 아동을 위한 상황 묘사를 생성합니다.
     """
-    # 기본 프롬프트(화면 해설사, ~해요체 2~3문장): common/prompts.py
-    prompt = build_default_prompt(context_text)
+    # 기본 프롬프트 CONSOLE_PROMPT(동화 삽화 전문 해설사): common/prompts.py
+    # 이전 앱 프롬프트(화면 해설사, ~해요체)는 build_scene_prompt(context_text, kind="app")
+    prompt = build_scene_prompt(context_text)
     
     try:
         # Gemini 1.5 Flash 등은 이미지와 텍스트 리스트를 입력으로 받음

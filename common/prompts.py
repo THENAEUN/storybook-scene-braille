@@ -1,19 +1,21 @@
 """Gemini 장면 묘사 프롬프트.
 
-기본 프롬프트는 Streamlit 앱(app/app.py)의 원래 문구이고,
-콘솔 시연(app/inference.py)의 원래 문구는 대안 프롬프트로 보존한다.
+기본 프롬프트는 콘솔 시연(app/inference.py)의 원래 문구인 CONSOLE_PROMPT
+(동화 삽화 전문 해설사: 내용 반영, 시각 묘사, 환각 방지)이며,
+Streamlit 앱(app/app.py)과 콘솔 시연이 모두 이 프롬프트를 쓴다.
+앱의 원래 문구 APP_PROMPT(화면 해설사, ~해요체 2~3문장)는 대안으로 보존한다.
 두 문구의 줄바꿈과 들여쓰기 공백은 원래 f-string과 똑같이 유지한다.
 """
 
-# 기본 Gemini 모델: 앱의 원래 기본값. GEMINI_MODEL 환경변수로 바꿀 수 있다.
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+# Gemini 모델 기본값은 각 실행 파일의 원래 값을 유지한다. GEMINI_MODEL 환경변수로 바꿀 수 있다.
+# 앱(app/app.py) 모델
+APP_GEMINI_MODEL = "gemini-2.5-flash"
+# 콘솔 시연(app/inference.py) 모델과 예외 시 대체 모델
+CONSOLE_GEMINI_MODEL = "models/gemini-flash-latest"
+CONSOLE_GEMINI_FALLBACK_MODEL = "models/gemini-2.0-flash"
 
-# 대안(콘솔 시연) 모델: inference.py의 원래 기본값과 예외 시 대체 모델.
-ALT_GEMINI_MODEL = "models/gemini-flash-latest"
-ALT_GEMINI_FALLBACK_MODEL = "models/gemini-2.0-flash"
-
-# 기본 프롬프트: 화면 해설사, ~해요체, 2~3문장 (app.py 원문)
-DEFAULT_SCENE_PROMPT_TEMPLATE = (
+# 대안 프롬프트: 화면 해설사, ~해요체, 2~3문장 (app.py 원문)
+APP_PROMPT = (
     '\n'
     "    당신은 시각장애 아동을 위한 '화면 해설사'입니다.\n"
     '    \n'
@@ -29,8 +31,8 @@ DEFAULT_SCENE_PROMPT_TEMPLATE = (
     '    '
 )
 
-# 대안 프롬프트: 동화 삽화 전문 해설사, ~입니다체, 3문장 이내 (inference.py 원문)
-ALT_SCENE_PROMPT_TEMPLATE = (
+# 기본 프롬프트: 동화 삽화 전문 해설사, 내용 반영·시각 묘사·환각 방지, ~입니다체 3문장 이내 (inference.py 원문)
+CONSOLE_PROMPT = (
     '\n'
     "        당신은 시각장애 아동을 위한 '동화 삽화 전문 해설사'입니다.\n"
     "        이 이미지는 '전래 동화'의 한 장면입니다. 현대적인 물건(자동차, 스케이트보드, 스마트폰 등)은 나오지 않습니다.\n"
@@ -50,11 +52,20 @@ ALT_SCENE_PROMPT_TEMPLATE = (
 )
 
 
-def build_default_prompt(context_text):
-    """앱의 원래 f-string과 같은 문자열을 만든다."""
-    return DEFAULT_SCENE_PROMPT_TEMPLATE.format(context_text=context_text)
+PROMPTS = {
+    "app": APP_PROMPT,
+    "console": CONSOLE_PROMPT,
+}
+
+# 앱과 콘솔 시연이 함께 쓰는 기본 프롬프트 종류
+DEFAULT_PROMPT_KIND = "console"
 
 
-def build_alt_prompt(story_text):
-    """콘솔 시연의 원래 f-string과 같은 문자열을 만든다."""
-    return ALT_SCENE_PROMPT_TEMPLATE.format(story_text=story_text)
+def build_scene_prompt(context_text, kind=DEFAULT_PROMPT_KIND):
+    """동화 문맥을 넣은 장면 묘사 프롬프트를 만든다.
+
+    kind="console"은 inference.py의 원래 f-string과, kind="app"은 app.py의
+    원래 f-string과 같은 문자열을 만든다.
+    """
+    # APP_PROMPT는 {context_text}, CONSOLE_PROMPT는 {story_text} 자리표시자를 쓴다.
+    return PROMPTS[kind].format(context_text=context_text, story_text=context_text)

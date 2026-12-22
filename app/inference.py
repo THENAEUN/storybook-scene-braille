@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 
 from common.braille import text_to_braille
 from common.config import ENV_FILE, INFERENCE_TEST_IMAGE_PATH
-from common.prompts import ALT_GEMINI_FALLBACK_MODEL, ALT_GEMINI_MODEL, build_alt_prompt
+from common.prompts import CONSOLE_GEMINI_FALLBACK_MODEL, CONSOLE_GEMINI_MODEL, build_scene_prompt
 
 load_dotenv(ENV_FILE)
 
@@ -35,9 +35,9 @@ genai.configure(api_key=API_KEY)
 
 # 원본 모델 기본값을 유지하며 GEMINI_MODEL로 변경할 수 있습니다.
 try:
-    model = genai.GenerativeModel(os.environ.get('GEMINI_MODEL', ALT_GEMINI_MODEL))
+    model = genai.GenerativeModel(os.environ.get('GEMINI_MODEL', CONSOLE_GEMINI_MODEL))
 except:
-    model = genai.GenerativeModel(ALT_GEMINI_FALLBACK_MODEL)
+    model = genai.GenerativeModel(CONSOLE_GEMINI_FALLBACK_MODEL)
 
 # --- 2. 점자 변환 함수: common/braille.py의 text_to_braille 사용 ---
 
@@ -47,8 +47,8 @@ def generate_context_aware_caption(image_path, story_text):
         img = Image.open(image_path)
         
         # [프롬프트 업그레이드] 내용은 참고만 하고, '시각적 묘사'에 집중하도록 지시
-        # 이 시연은 원래대로 대안 프롬프트(동화 삽화 전문 해설사)를 사용: common/prompts.py
-        prompt = build_alt_prompt(story_text)
+        # 기본 프롬프트 CONSOLE_PROMPT(동화 삽화 전문 해설사): common/prompts.py
+        prompt = build_scene_prompt(story_text)
         
         response = model.generate_content([prompt, img])
         return response.text.strip()

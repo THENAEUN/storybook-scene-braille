@@ -22,10 +22,10 @@
 ### common으로 모은 것
 
 - `common/prompts.py`
-  - 기본 프롬프트 `DEFAULT_SCENE_PROMPT_TEMPLATE`: app.py의 '화면 해설사' 프롬프트(~해요체, 2~3문장). 기본 모델 `DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"`.
-  - 대안 프롬프트 `ALT_SCENE_PROMPT_TEMPLATE`: inference.py의 '동화 삽화 전문 해설사' 프롬프트. 대안 모델 `models/gemini-flash-latest`, 예외 시 `models/gemini-2.0-flash`.
+  - 기본 프롬프트 `CONSOLE_PROMPT`: inference.py의 '동화 삽화 전문 해설사' 프롬프트(내용 반영, 시각 묘사, 환각 방지, ~입니다체 3문장 이내). `DEFAULT_PROMPT_KIND = "console"`.
+  - 대안 프롬프트 `APP_PROMPT`: app.py의 원래 '화면 해설사' 프롬프트(~해요체, 2~3문장). `build_scene_prompt(text, kind="app")`로 사용할 수 있다.
   - 두 프롬프트의 줄바꿈·들여쓰기 공백까지 원래 f-string과 같은 문자열이 만들어지는 것을 비교로 확인했다.
-  - app/app.py는 기본 프롬프트를, app/inference.py는 원래대로 대안 프롬프트와 대안 모델을 쓴다. `GEMINI_MODEL` 환경변수 처리는 그대로다.
+  - 모델 기본값은 각 파일의 원래 값을 유지한다: 앱 `APP_GEMINI_MODEL = "gemini-2.5-flash"`, 콘솔 `CONSOLE_GEMINI_MODEL = "models/gemini-flash-latest"`(예외 시 `models/gemini-2.0-flash`). `GEMINI_MODEL` 환경변수 처리는 그대로다.
 - `common/braille.py`
   - `convert_to_braille`(app.py 원래 함수)와 `text_to_braille`(inference.py 원래 함수)를 각각 옮겼다.
   - braillify는 함수 안에서 import한다. app/app.py는 원래처럼 맨 위에서도 braillify를 import하여, 미설치 시 시작 단계에서 실패하는 동작을 유지한다.
@@ -46,6 +46,10 @@
 
 ### 의도한 동작 변경 (요청 사항)
 
+- 앱 프롬프트 통일 (PR #1 후속 수정)
+  - app/app.py도 app/inference.py와 같은 기본 프롬프트 `CONSOLE_PROMPT`를 쓴다. 따라서 앱의 묘사 문체가 이전의 ~해요체 2~3문장에서 ~입니다체 3문장 이내로 바뀐다.
+  - 이 프롬프트는 이미지를 '전래 동화'의 한 장면이라고 전제하고 현대적인 물건이 나오지 않는다고 안내한다. 전래 동화가 아닌 삽화에는 맞지 않을 수 있으며, 실제 응답 품질은 확인하지 않았다.
+
 - relabel_blip2.py
   - BLIP 한국어 캡션을 `imageInfo[0]["srcText"]` 대신 `imageInfo[0]["caption"]`에 저장한다. 동화 원문 키와 생성 캡션을 구분하기 위해서다.
   - `generate_new_labels(image_folder, output_folder)`로 폴더를 인자로 받게 하고, 학습 이미지(→ `y_train_new`)에 이어 검증 이미지(→ `y_val_new`)에도 캡션을 만든다. 모델 설정·생성 파라미터·번역·기존 파일 건너뛰기는 그대로다.
@@ -56,5 +60,5 @@
 ### 테스트
 
 - 기존 6개 테스트는 새 경로(app/app.py 등)를 보도록 경로만 고쳤고, 검사 내용은 유지했다.
-- 추가: 기본·대안 프롬프트 구분, 스크립트에 프롬프트·점자 함수 사본이 없는지, 점자 함수 동작(가짜 braillify 사용), 절대 경로가 config에만 있는지, BLIP 캡션 키와 검증 캡션 생성 연결.
+- 추가: 기본(`console`)·대안(`app`) 프롬프트 구분, 스크립트에 프롬프트·점자 함수 사본이 없는지, 점자 함수 동작(가짜 braillify 사용), 절대 경로가 config에만 있는지, BLIP 캡션 키와 검증 캡션 생성 연결.
 - 외부 통신·모델 다운로드·데이터 작업 없이 `python -m unittest discover -s tests`로 실행한다.
